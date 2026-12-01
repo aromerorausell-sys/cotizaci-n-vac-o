@@ -1,0 +1,12 @@
+streamlit>=1.40
+anthropic>=0.80
+pydantic>=2.7
+rapidfuzz>=3.9
+pandas>=2.2
+openpyxl>=3.1
+pillow>=10.0
+reportlab>=4.0
+python-dotenv>=1.0
+pymupdf>=1.24
+pytest>=8.0
+cryptography>=42

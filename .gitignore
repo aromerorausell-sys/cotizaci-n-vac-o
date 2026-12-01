@@ -1,0 +1,18 @@
+# ── DATOS REALES: NUNCA EN GIT ──────────────────────────────
+data/real/
+*.xlsx
+*.xlsb
+*.xls
+*.pdf
+# Salidas generadas
+output/
+# Secretos
+.env
+.streamlit/secrets.toml
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.db
