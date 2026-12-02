@@ -2,7 +2,7 @@
 
 **Proyecto de Forward Deployed Engineer.** Herramienta construida y desplegada para el comercial de exportación de un fabricante de mobiliario de baño en Valencia: pega el email de un cliente y obtiene la cotización en **Excel y PDF**, con la **foto de cada producto**, en inglés y en condiciones EXW.
 
-**[▶ Probar la demo](https://aromerorausell-sys.github.io/cotizaci-n-vac-o/)** (se ejecuta en tu navegador) · **[Caso de estudio](#el-caso-en-30-segundos)**
+**[▶ Probar la demo](https://cotizador-ia-demo.streamlit.app)** · **[Página del proyecto](https://aromerorausell-sys.github.io/cotizaci-n-vac-o/)** · **[Caso de estudio](#el-caso-en-30-segundos)**
 
 | | Antes (medido en el discovery) | Objetivo | Resultado real |
 |---|---|---|---|
