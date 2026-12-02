@@ -1,39 +1,106 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <title>Cotizador IA · demo</title>
-  <meta name="description" content="Demo del Cotizador IA: del email del cliente a la cotización en Excel y PDF. Catálogo inventado, se ejecuta entero en tu navegador.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.12.1/build/stlite.css">
-  <style>
-    body{margin:0;font-family:Inter,system-ui,sans-serif;background:#F7F5F0}
-    #loading{position:fixed;inset:0;pointer-events:none;z-index:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#0F2A3D;text-align:center;padding:16px}
-    #loading h1{font-size:28px;margin:0}#loading p{color:#5B6B78;margin:0;max-width:440px;line-height:1.5}
-    .spin{width:36px;height:36px;border:4px solid #E3F5F1;border-top-color:#12A08A;border-radius:50%;animation:s 1s linear infinite}
-    @keyframes s{to{transform:rotate(360deg)}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotizador IA</title>
+<meta name="description" content="Cotizador con IA para un comercial de exportación: del email del cliente a la cotización en Excel y PDF con fotos. De 90 minutos a 15.">
+<meta property="og:title" content="Cotizador IA · de 90 minutos a 15 por cotización">
+<meta property="og:description" content="Proyecto Forward Deployed Engineer de Alejandro Romero. Demo con catálogo inventado.">
+<meta property="og:image" content="img/portada.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0F2A3D;--ink:#14212B;--muted:#5B6B78;--teal:#12A08A;--teal-l:#E3F5F1;--bg:#F7F5F0;--red:#D9534F}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#fff;padding:72px 0 64px}
+.k{font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:16px}
+h1{font-size:clamp(36px,6vw,64px);line-height:1.05;font-weight:800;letter-spacing:-.03em;max-width:780px}
+h1 .r{color:#FF7A73}h1 .t{color:#3FD1B5}
+header p{color:#C9D6DF;font-size:clamp(17px,2.2vw,21px);margin-top:20px;max-width:680px}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-block;padding:14px 24px;border-radius:12px;font-weight:700;text-decoration:none;font-size:17px}
+.btn.p{background:var(--teal);color:#fff}.btn.s{background:#17384F;color:#fff}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:44px;max-width:720px}
+.n{background:#17384F;border-radius:16px;padding:16px 14px}.n.t{background:var(--teal)}
+.n small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;color:#9FB4C2}.n.t small{color:#DFF6F1}
+.n b{font-size:clamp(22px,4vw,40px);font-weight:800;white-space:nowrap}
+section{padding:64px 0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em;margin-bottom:12px}
+.lead{color:var(--muted);font-size:18px;max-width:700px;margin-bottom:28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:#fff;border-radius:18px;padding:24px;box-shadow:0 10px 30px rgba(15,42,61,.06)}
+.card h3{font-size:19px;margin-bottom:6px}.card p{color:var(--muted);font-size:16px}
+.num{width:36px;height:36px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+img,video{max-width:100%;display:block;border-radius:16px}
+.shot{box-shadow:0 20px 50px rgba(15,42,61,.15);border:1px solid #E3E0D8;border-radius:16px;overflow:hidden;background:#fff}
+.media{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:760px){.media{grid-template-columns:1fr}.nums{grid-template-columns:1fr 1fr 1fr}}
+.note{font-size:14px;color:var(--muted);margin-top:10px}
+footer{background:var(--navy);color:#9FB4C2;padding:36px 0;font-size:15px}
+footer b{color:#fff}
+</style>
 </head>
 <body>
-  <div id="loading"><div class="spin"></div><h1>🛁 Cotizador IA</h1>
-    <p>Cargando la demo. La primera vez tarda unos 20-40 segundos porque Python se ejecuta entero en tu navegador.<br><br>Catálogo inventado: series, códigos y precios ficticios.</p></div>
-  <div id="root" style="position:relative;z-index:1"></div>
-  <script type="module">
-    import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.12.1/build/stlite.js";
-    const c = mount({
-      requirements: ["pydantic", "rapidfuzz", "reportlab", "openpyxl", "pillow", "pandas", "python-dotenv", "sqlite3"],
-      entrypoint: "app.py",
-      archives: [{ url: "./app.zip", format: "zip", options: {} }],
-      streamlitConfig: { "client.toolbarMode": "viewer" },
-    }, document.getElementById("root"));
-    // El aviso de carga desaparece en cuanto Streamlit pinta algo (o a los 90 s como máximo)
-    const t0 = Date.now();
-    const hide = () => {
-      const app = document.querySelector('#root [data-testid], #root .stApp, #root iframe');
-      if (app || Date.now() - t0 > 90000) document.getElementById("loading")?.remove();
-      else setTimeout(hide, 500);
-    };
-    hide();
-  </script>
+<header><div class="wrap">
+  <div class="k">Proyecto Forward Deployed Engineer</div>
+  <h1>Mi padre tardaba <span class="r">90 min</span> en una cotización. Ahora, <span class="t">15</span>.</h1>
+  <p>Cotizador con IA construido y desplegado para un comercial de exportación de un fabricante de mobiliario de baño en Valencia. Pega el email del cliente y obtiene el Excel y el PDF con la foto de cada producto.</p>
+  <div class="btns">
+    <a class="btn p" href="#video">▶ Ver la demo en vídeo</a>
+    <a class="btn s" href="https://github.com/aromerorausell-sys/cotizaci-n-vac-o" target="_blank" rel="noopener">Ver el código</a>
+  </div>
+  <div class="nums">
+    <div class="n"><small>ANTES</small><b>45-90'</b></div>
+    <div class="n t"><small>AHORA</small><b>≤ 15'</b></div>
+    <div class="n"><small>HORAS/SEMANA</small><b>≤ 2,5 h</b></div>
+  </div>
+</div></header>
+
+<section><div class="wrap media">
+  <video id="video" src="img/video.mp4" controls muted playsinline poster="img/video_poster.png"></video>
+  <div>
+    <h2>El problema</h2>
+    <p class="lead">10 cotizaciones a la semana, de 45 a 90 minutos cada una: buscar piezas en tres tarifas Excel, copiar códigos y precios, calcular descuentos en cascada y hacer capturas del catálogo para poner las fotos. Hasta 15 horas semanales.</p>
+    <h2>La solución</h2>
+    <div class="grid" style="grid-template-columns:1fr">
+      <div class="card"><div class="num">1</div><h3>Pega el email</h3><p>Tal cual le llega del cliente, en español o inglés.</p></div>
+      <div class="card"><div class="num">2</div><h3>Revisa lo que ha entendido</h3><p>Una tabla editable. Si algo es ambiguo, elige entre opciones con un clic.</p></div>
+      <div class="card"><div class="num">3</div><h3>Descarga Excel y PDF</h3><p>Con la foto de cada producto, en inglés y en condiciones EXW.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2>Así se ve</h2>
+  <p class="lead">Capturas de la demo, con un catálogo inventado.</p>
+  <div class="grid">
+    <div class="shot"><img src="img/1_email.png" alt="Pegar el email"></div>
+    <div class="shot"><img src="img/3_descarga.png" alt="Cotización con fotos"></div>
+    <div class="shot"><img src="img/4_pdf_cliente.png" alt="PDF para el cliente"></div>
+  </div>
+</div></section>
+
+<section style="background:#fff"><div class="wrap">
+  <h2>La IA interpreta. El código calcula.</h2>
+  <p class="lead">Claude solo convierte el email en datos estructurados. Códigos, precios y descuentos salen siempre de la tarifa, con un cálculo determinista y más de 70 tests. A la IA no le llega ni un precio.</p>
+  <img src="img/arquitectura.png" alt="Diagrama de arquitectura" style="border:1px solid #E3E0D8">
+</div></section>
+
+<section><div class="wrap">
+  <h2>Decisiones y seguridad</h2>
+  <div class="grid">
+    <div class="card"><h3>🔒 Datos protegidos</h3><p>Demo pública con un catálogo 100 % inventado. Las tarifas reales van cifradas, fuera de GitHub y con contraseña.</p></div>
+    <div class="card"><h3>🧑‍💼 Persona en el bucle</h3><p>El comercial firma la oferta, así que revisa. La revisión se lee en segundos.</p></div>
+    <div class="card"><h3>🛟 Funciona sin IA</h3><p>Si la API falla, un parser de reglas cubre los casos habituales. Esta demo funciona así, sin clave.</p></div>
+    <div class="card"><h3>📋 Su plantilla, no otra</h3><p>La salida tiene las columnas de sus cotizaciones de siempre. Adopción inmediata.</p></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  Hecho por <b>Alejandro Romero</b>, estudiante de Ingeniería en Inteligencia Artificial (UPV). Python · Streamlit · Claude API · SQLite · pytest.
+</div></footer>
 </body>
 </html>
